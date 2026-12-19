@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>MealShare</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="pub">
+<div class="chrome" aria-hidden="true"><div class="row">
+  <button type="button" onclick="history.back()" tabindex="-1">Back</button>
+  <button type="button" onclick="location.reload()" tabindex="-1">Reload</button>
+  <button type="button" onclick="scrollTo(0,0)" tabindex="-1">Home</button>
+  <div class="loc"><span>Location:</span><input id="locbar" readonly tabindex="-1"></div>
+</div></div>
+<div class="page">
+  <div class="mast">
+    <div><h1 id="title" class="logo"><span class="a">Meal</span><span class="b">Share</span><sup>v1.0</sup></h1>
+      <p class="tagline">Free swipes for friends. Updated live, all day.</p></div>
+    <div class="dateline"><b id="today"></b><span id="live">Loading…</span></div>
+  </div>
+  <ul class="tabsnav">
+    <li><a href="#swipes">Swipes</a></li><li><a href="#ask">Ask for food</a></li><li><a href="#qh">Queue</a></li><li><a href="#activity">Activity</a></li><li><a href="admin.html">Host</a></li>
+  </ul>
+  <div class="ticker" aria-hidden="true"><b>LIVE</b><div class="track"><span id="tick">Loading the latest swipes…</span></div></div>
+  <div id="setup" class="card" hidden>Setup needed: open <b>config.js</b> and fill in your Supabase URL and publishable key.</div>
+
+  <div class="wrap">
+  <main>
+    <h2 id="swipes">Swipes left</h2>
+    <div id="closedBar" class="banner shut" role="status" hidden></div>
+    <div id="cooldown" class="banner" role="status"></div>
+    <div id="cats" class="grid"></div>
+
+    <h2 id="ask" class="c-ask">Ask for a swipe</h2>
+    <div id="mine" hidden aria-live="polite"></div>
+    <form id="req" class="card">
+      <div id="nameRow">
+        <label for="name">Your name</label>
+        <input id="name" type="text" maxlength="30" autocomplete="given-name" placeholder="First name">
+      </div>
+      <p id="asRow" hidden style="margin:0">Requesting as <b id="asName"></b> · <button type="button" id="chg" class="link">change</button></p>
+      <label for="loc">Where?</label>
+      <select id="loc"></select>
+      <div id="menuBox" hidden>
+        <label for="item">What would you like?</label>
+        <select id="item"></select>
+        <div id="steps"></div>
+      </div>
+      <label for="note">Anything else? (optional)</label>
+      <input id="note" type="text" maxlength="200" placeholder="e.g. turkey sandwich, no onions">
+      <label class="chk"><input id="anon" type="checkbox"><span>Hide my name from other friends</span></label>
+      <button id="send" class="primary">Send request</button>
+      <p id="formMsg" role="status"></p>
+      <small>Requests expire after <span id="win">45</span> minutes.</small>
+    </form>
+
+    <h2 id="qh" class="c-q">Waiting for approval</h2>
+    <ul id="queue" class="list card"></ul>
+
+    <h2 id="activity" class="c-log">Activity</h2>
+    <div class="tabs"><button data-r="today" aria-pressed="true">Today</button><button data-r="week" aria-pressed="false">This week</button></div>
+    <ul id="log" class="list card"></ul>
+  </main>
+
+  <aside class="side">
+    <div class="box"><h3>How it works</h3><ol><li>Pick a spot and your order</li><li>The host approves it</li><li>Pick up your food</li></ol></div>
+    <div class="box"><h3>Guest Swipes</h3><div id="guest"></div>
+      <form id="gform" style="padding:0 8px 8px"><label for="gnote">Join the host at the dining commons</label>
+        <input id="gnote" type="text" maxlength="140" placeholder="When? e.g. dinner around 6">
+        <button class="ghost" style="margin-top:6px">Ask to join</button><p id="gmsg" style="margin:4px 0 0;font-size:11px;font-weight:700"></p></form></div>
+  </aside>
+  </div>
+
+  <div id="closedPop" hidden><div class="dlg" role="alertdialog" aria-labelledby="closedT" aria-describedby="closedMsg">
+    <div class="dlgt"><span id="closedT">MealShare</span><button type="button" data-ok aria-label="Close">×</button></div>
+    <div class="dlgb"><span class="ico" aria-hidden="true">!</span><p id="closedMsg"></p></div>
+    <p class="dlgf"><button type="button" data-ok>OK</button></p></div></div>
+  <div id="viewer" hidden><div class="vbox"><img alt="Order receipt"><p><a download="receipt.jpg">Save image</a> · <button type="button" class="link" data-close>Close</button></p></div></div>
+
+  <footer>
+    <div class="badges" aria-hidden="true"><span>100% FREE<br>FOOD</span><span>NO ADS<br>EVER</span><span>NEW MILLENNIUM,<br>SAME HUNGER</span><span>56K READY<br>DON'T PICK UP<br>THE PHONE!</span></div>
+    <a href="admin.html">Host login</a> · &copy; 2026 MealShare
+  </footer>
+</div>
+
+<script src="config.js"></script>
+<script>
+/* Meal Swipe Share: public page. Talks to Supabase through its database functions (RPC). */
+const CFG = window.MEALSWIPE_CONFIG || {};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+
+async function rpc(fn, args = {}) {
+  const r = await fetch(`${CFG.SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: CFG.SUPABASE_KEY },
+    body: JSON.stringify(args)
+  });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+/* ---------- time (always the school's timezone, corrected for this device's clock) ---------- */
+let S = null, skew = 0, tz = 'America/New_York', logRange = 'today', selLoc = '', lastSig = '', editing = false;
+const openCats = new Set();
+const now = () => Date.now() + skew;
+const T = (o, d) => new Intl.DateTimeFormat('en-US', { timeZone: tz, ...o }).format(d);
+const when = iso => {
+  const d = new Date(iso), t = T({ hour: 'numeric', minute: '2-digit' }, d);
+  return T({ dateStyle: 'short' }, d) === T({ dateStyle: 'short' }, now()) ? t : T({ weekday: 'short' }, d) + ' ' + t;
+};
+const clock = ms => { ms = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(ms / 60) + ':' + String(ms % 60).padStart(2, '0'); };
+const ago = iso => { const m = Math.floor((now() - new Date(iso)) / 60000); return m < 1 ? 'just now' : m + ' min ago'; };
+
+const ST = {
+  available: ['Available', 'ok'], cooldown: ['On cooldown', 'warn'],
+  daily_limit: ['Today’s limit reached', 'bad'], weekly_limit: ['Week’s limit reached', 'bad'], closed: ['Closed', 'off']
+};
+
+/* ---------- rendering ---------- */
+function renderCooldown() {
+  const c = S.cooldown, el = $('#cooldown');
+  if (c.active) {
+    el.className = 'banner warn';
+    el.innerHTML = `Cooldown: <b data-until="${c.ends_at}">${clock(new Date(c.ends_at) - now())}</b> left. Next order possible at ${when(c.ends_at)}.`;
+  } else {
+    el.className = 'banner ok';
+    el.textContent = 'No cooldown. The next order can go in right now.';
+  }
+}
+
+function punches(left, limit, label) {
+  if (limit == null) return `<div class="punch"><div class="row"><span>${label}</span><b>no limit</b></div></div>`;
+  const dots = limit <= 16
+    ? `<div class="dots" aria-hidden="true">${Array.from({ length: limit }, (_, i) => `<i class="${i < left ? 'f' : ''}"></i>`).join('')}</div>` : '';
+  return `<div class="punch"><div class="row"><span>${label}</span><b>${left} of ${limit} left</b></div>${dots}</div>`;
+}
+
+function renderCats() {
+  $('#cats').innerHTML = S.categories.map(c => {
+    const [lab, cls] = ST[c.status] || [c.status, 'off'];
+    const next = c.status !== 'available' && c.next_available_at ? `<p class="next">Next available: ${when(c.next_available_at)}</p>` : '';
+    const locs = c.locations.map(l => `<li><span class="dot ${(ST[l.status] || [0, 'off'])[1]}"></span>${esc(l.name)}</li>`).join('');
+    return `<article class="card cat ${cls}"><header><h3>${esc(c.name)}</h3><span class="pill ${cls}">${lab}</span></header>
+      ${punches(c.daily_remaining, c.daily_limit, 'Today')}${punches(c.weekly_remaining, c.weekly_limit, 'This week')}${next}
+      <details data-id="${c.id}" ${openCats.has(c.id) ? 'open' : ''}><summary>${c.locations.length} ${c.locations.length === 1 ? 'location' : 'locations'}</summary><ul class="locs">${locs}</ul></details></article>`;
+  }).join('');
+}
+
+function renderGuest() {
+  $('#gform').hidden = S.guest.remaining <= 0;
+  const g = S.guest;
+  $('#guest').innerHTML = `<span class="big">${g.remaining}/${g.total}</span>left this semester · used in person`;
+}
+
+const findLoc = id => { for (const c of S.categories) for (const l of c.locations) if (l.id === id) return l; return null; };
+function locLabel(l) {
+  if (!l.requestable) return l.name + ' (' + ({ closed: 'closed', daily_limit: 'today’s limit reached', weekly_limit: 'week’s limit reached' }[l.status] || 'unavailable') + ')';
+  return l.status === 'available' ? l.name : `${l.name} (ready ${when(l.next_available_at)})`;
+}
+
+function renderForm() {
+  $('#win').textContent = S.request_window_minutes;
+  const sig = JSON.stringify(S.categories.map(c => c.locations.map(l => [l.id, l.requestable, l.status, l.next_available_at])));
+  if (sig === lastSig) return;
+  lastSig = sig;
+  $('#loc').innerHTML = '<option value="">Choose a location…</option>' + S.categories.map(c =>
+    `<optgroup label="${esc(c.name)}">${c.locations.filter(l => l.accepts_mobile).map(l =>
+      `<option value="${l.id}" ${l.requestable ? '' : 'disabled'}>${esc(locLabel(l))}</option>`).join('')}</optgroup>`).join('');
+  if (selLoc && $(`#loc option[value="${selLoc}"]:not([disabled])`)) $('#loc').value = selLoc; else selLoc = '';
+  if ($('#loc').value !== menuFor) showMenu();
+}
+
+function renderQueue() {
+  const p = S.pending;
+  $('#qh').textContent = `Waiting for approval (${p.length})`;
+  $('#queue').innerHTML = p.length ? p.map(r => {
+    const queued = r.can_approve_at && new Date(r.can_approve_at) - now() > 2000;
+    return `<li><time>${ago(r.created_at)}</time><span><b>${esc(r.person)}</b>: ${esc(r.location)}${queued ? ` <span class="mute">(queued until ${when(r.can_approve_at)})</span>` : ''}</span></li>`;
+  }).join('') : '<li class="mute">No requests waiting.</li>';
+}
+
+function renderLog() {
+  const from = new Date(logRange === 'today' ? S.periods.day_start : S.periods.week_start);
+  const rows = S.log.filter(e => new Date(e.at) >= from);
+  $('#log').innerHTML = rows.length ? rows.map(e => {
+    const what = e.kind === 'guest' ? 'used a guest swipe at the dining commons'
+      : `${esc(e.location || e.category)}${e.location ? ` <span class="mute">(${esc(e.category)})</span>` : ''}`;
+    return `<li><time>${when(e.at)}</time><span><b>${esc(e.person)}</b>${e.kind === 'guest' ? '' : ':'} ${what}</span></li>`;
+  }).join('') : '<li class="mute">Nothing logged yet.</li>';
+}
+
+/* ---------- my own requests (kept in this browser so a refresh doesn't lose them) ---------- */
+let mine = store.get('ms_mine', []);
+const FINAL = ['approved', 'denied', 'expired', 'cancelled'];
+
+const GFINAL = ['accepted', 'declined', 'expired', 'cancelled'];
+const RECEIPTS = {};   // request id -> image (kept in memory only)
+async function trackMine() {
+  let changed = false;
+  for (const m of mine) {
+    const guest = m.kind === 'guest';
+    const waitReceipt = !guest && m.status === 'approved' && !m.receipt && Date.now() - m.at < 3 * 3600e3;
+    if (!(guest ? !GFINAL.includes(m.status) : !FINAL.includes(m.status)) && !waitReceipt) {
+      if (m.receipt && !RECEIPTS[m.id]) { try { const x = await rpc('get_receipt', { p_request_id: m.id, p_secret: m.secret }); if (x.ok) { RECEIPTS[m.id] = x.image; changed = true; } else { m.receipt = false; changed = true; } } catch {} }
+      continue;
+    }
+    try {
+      const r = await rpc(guest ? 'guest_request_status' : 'request_status', { p_request_id: m.id, p_secret: m.secret });
+      if (r.ok) { m.status = r.status; m.reason = r.status_reason; m.can = r.can_approve_at; if (r.has_receipt) m.receipt = true; changed = true; }
+      if (m.receipt && !RECEIPTS[m.id]) { const x = await rpc('get_receipt', { p_request_id: m.id, p_secret: m.secret }); if (x.ok) RECEIPTS[m.id] = x.image; }
+    } catch {}
+  }
+  const keep = mine.filter(m => m.at > Date.now() - 6 * 3600e3);
+  if (keep.length !== mine.length) { mine = keep; changed = true; }
+  if (changed) store.set('ms_mine', mine);
+}
+
+function renderMine() {
+  const box = $('#mine');
+  box.hidden = !mine.length;
+  box.innerHTML = mine.map((m, i) => {
+    let t, cls = '';
+    if (m.kind === 'guest') {
+      t = { pending: 'Guest swipe request sent. Waiting for the host…', accepted: 'You’re in! The host will bring you in as a guest.',
+            declined: 'Not this time.' + (m.reason ? ' ' + esc(m.reason) : ''), cancelled: 'Cancelled.', expired: 'No answer in time, so the request expired.' }[m.status] || m.status;
+      cls = { accepted: 'ok', declined: 'bad', expired: 'off' }[m.status] || '';
+      const gb = GFINAL.includes(m.status) ? `<button class="ghost" data-dismiss="${i}">Dismiss</button>` : `<button class="ghost" data-cancel="${i}">Cancel</button>`;
+      return `<div class="mineitem ${cls}"><div><b>Guest swipe</b><br><span>${t}</span></div>${gb}</div>`;
+    }
+    if (m.status === 'pending') t = m.can && new Date(m.can) - now() > 2000 ? `Queued. It can be approved at ${when(m.can)}.` : 'Waiting for the host to approve…';
+    else if (m.status === 'approved') {
+      cls = 'ok';
+      t = RECEIPTS[m.id] ? `Approved! Your receipt is ready: <button class="link" data-view="${m.id}">view</button> · <a href="${RECEIPTS[m.id]}" download="receipt-${m.id}.jpg">save</a>`
+        : 'Approved! Your order is being placed.' + (Date.now() - m.at < 3 * 3600e3 ? ' A receipt may show up here.' : '');
+    }
+    else if (m.status === 'denied') { t = 'Not this time.' + (m.reason ? ' ' + esc(m.reason) : ''); cls = 'bad'; }
+    else if (m.status === 'cancelled') t = 'Cancelled.';
+    else { t = m.reason === 'no_longer_possible' ? 'That swipe is no longer available, so the request was closed.' : 'No response in time, so the request expired.'; cls = 'off'; }
+    const btn = FINAL.includes(m.status) ? `<button class="ghost" data-dismiss="${i}">Dismiss</button>` : `<button class="ghost" data-cancel="${i}">Cancel</button>`;
+    return `<div class="mineitem ${cls}"><div><b>${esc(m.loc)}</b><br><span>${t}</span></div>${btn}</div>`;
+  }).join('');
+}
+
+function setName() {
+  const n = store.get('ms_name', '');
+  if (n && !editing) $('#name').value = n;
+  const show = !n || editing;
+  $('#nameRow').hidden = !show; $('#asRow').hidden = show; $('#asName').textContent = n;
+  $('#anon').checked = store.get('ms_anon', false);
+}
+
+function renderTicker() {
+  const rows = S.log.slice(0, 8).map(e => `${when(e.at)}: ${e.person} ${e.kind === 'guest' ? 'used a guest swipe' : '@ ' + (e.location || e.category)}`);
+  const c = S.site_closed ? 'CLOSED: ' + S.closed_message : S.cooldown.active ? 'Cooldown until ' + when(S.cooldown.ends_at) : 'No cooldown, order away';
+  const txt = [c, ...rows].join('   \u2605   ');
+  const el = $('#tick'); if (el.textContent !== txt) { el.textContent = txt; el.style.setProperty('--dur', Math.max(18, txt.length / 6) + 's'); }
+}
+let closedAck = '';
+function renderClosed() {
+  const c = !!S.site_closed, msg = S.closed_message || '';
+  $('#closedBar').hidden = !c; $('#closedBar').textContent = 'Closed: ' + msg;
+  $('#send').disabled = c; $('#gform button').disabled = c;
+  if (!c) closedAck = '';
+  $('#closedMsg').textContent = msg;
+  $('#closedPop').hidden = !(c && closedAck !== msg);
+}
+$('#closedPop').addEventListener('click', e => { if (e.target.closest('[data-ok]')) { closedAck = S.closed_message || ''; $('#closedPop').hidden = true; } });
+function render() {
+  document.title = S.app_name;
+  renderCooldown(); renderCats(); renderGuest(); renderForm(); renderQueue(); renderLog(); renderMine(); renderTicker(); renderClosed();
+  $('#today').textContent = T({ weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }, now());
+}
+
+/* ---------- polling ---------- */
+async function poll() {
+  try {
+    const s = await rpc('get_public_state');
+    if (!s.ok) throw new Error('bad state');
+    S = s; tz = s.timezone; skew = new Date(s.server_time).getTime() - Date.now();
+    await trackMine();
+    render();
+    $('#live').textContent = 'Live · updated ' + T({ hour: 'numeric', minute: '2-digit', second: '2-digit' }, now());
+  } catch { $('#live').textContent = 'Can’t reach the server. Retrying…'; }
+}
+function tick() {
+  document.querySelectorAll('[data-until]').forEach(e => {
+    const ms = new Date(e.dataset.until) - now(); e.textContent = ms > 0 ? clock(ms) : '0:00';
+  });
+}
+
+/* ---------- menus (loaded once; see tools/menus_to_sql.py for the format) ---------- */
+let MENUS = {}, menuFor = '', uid = 0, SOLD = { items: new Set(), opts: new Set() };
+async function loadMenus() {
+  try { const m = await rpc('get_menus'); if (m && !m.message) { MENUS = m; menuFor = '?'; if (S) showMenu(); } } catch {}
+}
+const nice = s => s.charAt(0) + s.slice(1).toLowerCase();
+function stepHTML(st, id) {
+  const radio = st.max === 1 && st.required, ty = radio ? 'radio' : 'checkbox', title = esc(nice(st.title));
+  return `<fieldset class="st" data-title="${title}" data-req="${st.required ? 1 : 0}" data-max="${st.max || 0}"><legend>${title}${st.required ? '' : ' (optional)'}</legend><div class="opts">`
+    + st.options.map((o, i) => { const off = o.disabled || SOLD.opts.has(o.label); return `<label><input type="${ty}" name="${id}" data-l="${esc(o.label)}" ${o.default && !off ? 'checked' : ''} ${off ? 'disabled data-off="1"' : ''}><span>${esc(o.label)}${o.disabled ? ' (unavailable)' : off ? ' (sold out)' : ''}</span></label>`
+      + (o.then ? `<div class="then" hidden>${o.then.map((s, j) => stepHTML(s, id + '_' + i + '_' + j)).join('')}</div>` : ''); }).join('')
+    + '</div></fieldset>';
+}
+function sync(fs) {  // enforce "pick up to N" and show/hide the follow-up steps of each option
+  const max = +fs.dataset.max, ins = [...fs.querySelectorAll(':scope > .opts > label > input')], n = ins.filter(i => i.checked).length;
+  ins.forEach(i => {
+    if (!i.dataset.off && i.type === 'checkbox' && max) i.disabled = !i.checked && n >= max;
+    const th = i.closest('label').nextElementSibling; if (th && th.classList.contains('then')) th.hidden = !i.checked;
+  });
+}
+function collect(root) {  // -> {text, missing[]}
+  const parts = [], missing = [];
+  root.querySelectorAll(':scope > .st').forEach(fs => {
+    const picked = [...fs.querySelectorAll(':scope > .opts > label > input:checked')];
+    if (fs.dataset.req === '1' && !picked.length) missing.push(fs.dataset.title);
+    const vals = picked.map(i => {
+      let v = i.dataset.l, th = i.closest('label').nextElementSibling;
+      if (th && th.classList.contains('then') && !th.hidden) { const r = collect(th); missing.push(...r.missing); if (r.text) v += ' (' + r.text + ')'; }
+      return v;
+    });
+    if (vals.length) parts.push(fs.dataset.req === '1' && fs.dataset.max === '1' ? vals[0] : fs.dataset.title + ': ' + vals.join(' + '));
+  });
+  return { text: parts.join(', '), missing };
+}
+function showMenu() {
+  const id = $('#loc').value, m = MENUS[id]; menuFor = id;
+  $('#menuBox').hidden = !m; $('#steps').innerHTML = '';
+  $('#note').placeholder = m ? 'e.g. extra napkins' : 'e.g. turkey sandwich, no onions';
+  SOLD = { items: new Set((m && m.sold_out && m.sold_out.items) || []), opts: new Set((m && m.sold_out && m.sold_out.options) || []) };
+  if (!m) return;
+  $('#item').innerHTML = '<option value="">Choose an item…</option>' + m.categories.map((c, ci) =>
+    `<optgroup label="${esc(c.name)}">${c.items.map((it, ii) => { const sold = SOLD.items.has(it.name); return `<option value="${ci}.${ii}" ${it.available === false || sold ? 'disabled' : ''}>${esc(it.name)}${it.available === false ? ' (unavailable)' : sold ? ' (sold out)' : it.cal ? ' · ' + it.cal + ' cal' : ''}</option>`; }).join('')}</optgroup>`).join('');
+}
+const curItem = () => { const m = MENUS[$('#loc').value], v = $('#item').value; if (!m || !v) return null; const [c, i] = v.split('.'); return m.categories[c].items[i]; };
+$('#item').addEventListener('change', () => {
+  const it = curItem();
+  $('#steps').innerHTML = it ? it.steps.map(s => stepHTML(s, 'g' + (++uid))).join('') : '';
+  $('#steps').querySelectorAll('fieldset').forEach(sync);
+});
+$('#steps').addEventListener('change', e => { const fs = e.target.closest('fieldset'); if (fs) sync(fs); });
+
+/* ---------- receipt viewer ---------- */
+function showReceipt(src) {
+  if (!src) return;
+  const v = $('#viewer'); v.querySelector('img').src = src; v.querySelector('a').href = src; v.hidden = false;
+}
+$('#viewer').addEventListener('click', e => { if (e.target.closest('[data-close]') || e.target.id === 'viewer') $('#viewer').hidden = true; });
+
+/* ---------- guest swipe requests ---------- */
+$('#gform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = (store.get('ms_name', '') || $('#name').value).trim(), msg = $('#gmsg');
+  if (!name) { msg.textContent = 'Put your name in the request form first.'; $('#name').focus(); return; }
+  msg.textContent = 'Sending…';
+  try {
+    const r = await rpc('submit_guest_request', { p_name: name, p_anonymous: $('#anon').checked, p_note: $('#gnote').value || null });
+    if (r.ok) {
+      store.set('ms_name', name);
+      mine.unshift({ kind: 'guest', id: r.request_id, secret: r.cancel_secret, loc: 'Guest swipe', status: 'pending', at: Date.now() });
+      store.set('ms_mine', mine); $('#gnote').value = ''; msg.textContent = 'Sent! Status shows under “Ask for a swipe”.'; setName(); renderMine();
+    } else msg.textContent = r.message || 'Could not send.';
+  } catch { msg.textContent = 'Network problem. Try again.'; }
+});
+
+/* ---------- events ---------- */
+$('#req').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = $('#formMsg'), btn = $('#send'), name = $('#name').value.trim(), id = +$('#loc').value;
+  if (!name) { msg.textContent = 'Enter your name first.'; return; }
+  if (!id) { msg.textContent = 'Choose a location.'; return; }
+  let noteText = $('#note').value.trim();
+  if (!$('#menuBox').hidden) {
+    const it = curItem(); if (!it) { msg.textContent = 'Choose what you’d like.'; return; }
+    const r = collect($('#steps')); if (r.missing.length) { msg.textContent = 'Please choose: ' + r.missing.join(', ') + '.'; return; }
+    noteText = it.name + (r.text ? ': ' + r.text : '') + (noteText ? ' | ' + noteText : '');
+  }
+  btn.disabled = true; msg.textContent = 'Sending…';
+  try {
+    const r = await rpc('submit_request', { p_name: name, p_location_id: id, p_anonymous: $('#anon').checked, p_note: noteText || null });
+    if (r.ok) {
+      store.set('ms_name', name); store.set('ms_anon', $('#anon').checked); editing = false;
+      mine.unshift({ id: r.request_id, secret: r.cancel_secret, loc: (findLoc(id) || {}).name || 'Request', status: 'pending', can: r.can_approve_at, at: Date.now() });
+      store.set('ms_mine', mine); $('#note').value = ''; setName();
+      msg.textContent = 'Request sent. Its status shows above.'; poll();
+    } else msg.textContent = r.message || 'Could not send the request.';
+  } catch { msg.textContent = 'Network problem. Try again in a moment.'; }
+  btn.disabled = false;
+});
+$('#loc').addEventListener('change', e => { selLoc = e.target.value; showMenu(); });
+$('#chg').addEventListener('click', () => { editing = true; setName(); $('#name').focus(); });
+$('#cats').addEventListener('toggle', e => {
+  const id = +e.target.dataset.id; if (!id) return; e.target.open ? openCats.add(id) : openCats.delete(id);
+}, true);
+$('#mine').addEventListener('click', async e => {
+  const d = e.target.dataset;
+  if (d.dismiss !== undefined) { mine.splice(+d.dismiss, 1); }
+  else if (d.cancel !== undefined) {
+    const m = mine[+d.cancel];
+    try { await rpc(m.kind === 'guest' ? 'cancel_guest_request' : 'cancel_request', { p_request_id: m.id, p_secret: m.secret }); m.status = 'cancelled'; } catch {}
+  } else if (d.view !== undefined) { showReceipt(RECEIPTS[d.view]); return; }
+  else return;
+  store.set('ms_mine', mine); renderMine(); poll();
+});
+document.querySelector('.tabs').addEventListener('click', e => {
+  const r = e.target.dataset.r; if (!r || !S) return;
+  logRange = r; document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === r)); renderLog();
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+
+/* ---------- start ---------- */
+try { $('#locbar').value = location.href.split('#')[0]; } catch {}
+if (!CFG.SUPABASE_URL || !CFG.SUPABASE_KEY) { $('#setup').hidden = false; $('#live').textContent = ''; }
+else { setName(); poll(); loadMenus(); setInterval(loadMenus, 600000); setInterval(() => { if (!document.hidden) poll(); }, 5000); setInterval(tick, 1000); }
+</script>
+</body>
+</html>

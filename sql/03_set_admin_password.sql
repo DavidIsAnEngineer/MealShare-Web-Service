@@ -1,0 +1,11 @@
+-- =====================================================================
+-- 03_set_admin_password.sql
+-- Run in the Supabase SQL Editor AFTER 01_schema.sql.
+-- 1. Replace the text between the quotes with YOUR admin password
+--    (at least 8 characters, long is better).
+-- 2. Run it. Running it again later changes the password and logs out
+--    every device.
+-- 3. Then clear the editor (the SQL Editor keeps a history of queries).
+-- NEVER commit your real password to GitHub.
+-- =====================================================================
+select mealswipe.set_admin_password('CHANGE-ME-to-a-long-password');

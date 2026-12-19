@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<title>Host panel</title>
+<link rel="stylesheet" href="style.css">
+<style>
+main{max-width:960px;margin:0 auto;padding:0 10px 24px}
+.bar2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.req{border-left:5px solid var(--warn);margin-bottom:10px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.btns .primary{width:auto;margin:0;padding:10px 20px}
+.tag{font-size:.75rem;border:1px solid var(--line);border-radius:99px;padding:1px 8px;color:var(--mute);margin-left:6px}
+.void time,.void>span{text-decoration:line-through;opacity:.55}
+details.card{margin-top:12px}details.card>summary{font-weight:700;color:var(--ink)}
+.f{display:grid;gap:4px}.hdr{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#msg{position:sticky;top:0;z-index:5;margin:8px 0;padding:8px 10px;background:#ffffcc;color:#000;border:2px solid #000;font-weight:700}
+code{word-break:break-all}
+</style>
+</head>
+<body>
+<main>
+  <div id="msg" role="status" hidden></div>
+
+  <section id="login" class="card" hidden>
+    <h1>Host panel</h1>
+    <label for="pw">Admin password</label>
+    <input id="pw" type="password" autocomplete="current-password">
+    <button id="go" class="primary">Unlock</button>
+    <p id="lmsg" role="status"></p>
+    <a href="index.html">Back to the public page</a>
+  </section>
+
+  <section id="panel" hidden>
+    <div class="bar2">
+      <div><h1 id="title">Host panel</h1><p class="sub" id="live"></p></div>
+      <div class="hdr"><label class="chk" style="margin:0"><input id="snd" type="checkbox" checked><span>Sound</span></label>
+        <a class="ghost" href="index.html" style="text-decoration:none;color:inherit">Public page</a>
+        <button class="ghost" id="out">Log out</button></div>
+    </div>
+    <small>Tap anywhere once after opening this page so alert sounds are allowed.</small>
+    <div id="cooldown" class="banner"></div>
+    <div id="sitebox" class="card" style="margin-bottom:10px"></div>
+
+    <h2 id="ph">Requests</h2>
+    <div id="pending"></div>
+    <div id="gpending"></div>
+
+    <h2>Recent orders</h2>
+    <p class="sub">Attach a receipt screenshot. Only the friend who ordered can see it; it deletes itself after 24 hours.</p>
+    <ul id="recent" class="list card"></ul>
+    <input type="file" id="rfile" accept="image/*" hidden>
+
+    <h2>Where things stand</h2>
+    <ul id="cats" class="list card"></ul>
+
+    <h2>Log a swipe</h2>
+    <form id="lf" class="card f">
+      <label for="lloc">Where</label><select id="lloc"></select>
+      <label for="lwho">Who (leave empty for you)</label><input id="lwho" type="text" list="people" maxlength="30" autocomplete="off"><datalist id="people"></datalist>
+      <label for="lwhen">When</label>
+      <select id="lwhen"><option value="0">Just now</option><option value="5">5 minutes ago</option><option value="15">15 minutes ago</option><option value="30">30 minutes ago</option><option value="60">1 hour ago</option><option value="180">3 hours ago</option></select>
+      <label class="chk"><input id="lcd" type="checkbox" checked><span>Start the cooldown (turn off for corrections)</span></label>
+      <button class="primary">Log swipe</button>
+    </form>
+    <form id="gf" class="card f" style="margin-top:12px">
+      <label for="gname">Guest swipe (in person). Guest’s name, only you can see it</label><input id="gname" type="text" maxlength="60" autocomplete="off">
+      <button class="primary">Log guest swipe</button>
+    </form>
+
+    <h2>Activity this week</h2>
+    <ul id="log" class="list card"></ul>
+
+    <details class="card"><summary>Close or switch off a location</summary><ul id="locs" class="list"></ul></details>
+
+    <details class="card"><summary>Mark menu items sold out</summary>
+      <label for="soloc">Location</label><select id="soloc"></select>
+      <div id="solist"></div>
+      <div class="btns"><button class="ghost" id="soclear" type="button">Clear all for this location</button></div>
+    </details>
+
+    <details class="card"><summary>Settings and notifications</summary>
+      <form id="sf" class="f">
+        <label for="s_cd">Cooldown (minutes)</label><input id="s_cd" type="number" step="0.5" min="0">
+        <label for="s_buf">Extra seconds for placing the order</label><input id="s_buf" type="number" min="0">
+        <label for="s_exp">Requests expire after (minutes)</label><input id="s_exp" type="number" min="1" max="720">
+        <label for="s_gt">Guest swipes per semester</label><input id="s_gt" type="number" min="0">
+        <label for="s_gs">Guest swipes counted from (semester start)</label><input id="s_gs" type="date">
+        <label for="s_host">Your label in the public log</label><input id="s_host" type="text" maxlength="30">
+        <label for="s_url">This page’s address (opened when you tap a notification)</label><input id="s_url" type="text" placeholder="https://yoursite.netlify.app/admin.html">
+        <button type="button" class="link" id="useurl">Use the address I’m on now</button>
+        <label class="chk"><input id="s_det" type="checkbox"><span>Include names and places in notifications</span></label>
+        <button class="primary">Save settings</button>
+      </form>
+      <p id="ntfy"></p>
+      <div class="btns"><button class="ghost" id="copy">Copy topic</button><button class="ghost" id="test">Send test notification</button></div>
+    </details>
+
+    <details class="card"><summary>Change admin password</summary>
+      <form id="pf" class="f">
+        <label for="p_old">Current password</label><input id="p_old" type="password" autocomplete="current-password">
+        <label for="p_new">New password (8+ characters)</label><input id="p_new" type="password" autocomplete="new-password">
+        <button class="primary">Change password</button>
+      </form>
+    </details>
+  </section>
+  <div id="viewer" hidden><div class="vbox"><img alt="Order receipt"><p><button type="button" class="link" data-close>Close</button></p></div></div>
+</main>
+
+<script src="config.js"></script>
+<script>
+/* Meal Swipe Share: host panel. Every action calls a database function that checks your login token. */
+const CFG = window.MEALSWIPE_CONFIG || {};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function rpc(fn, args = {}) {
+  const r = await fetch(`${CFG.SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.SUPABASE_KEY }, body: JSON.stringify(args) });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+let tok = localStorage.getItem('ms_admin') || '', S = null, skew = 0, tz = 'America/New_York', seen = null, lastSig = '', cfgShown = false, timer = 0, tickT = 0, actx = null, MENUS = {}, receiptFor = 0, soSig = '';
+const A = (fn, a = {}) => rpc(fn, { p_token: tok, ...a });
+const now = () => Date.now() + skew;
+const T = (o, d) => new Intl.DateTimeFormat('en-US', { timeZone: tz, ...o }).format(d);
+const when = iso => { const d = new Date(iso), t = T({ hour: 'numeric', minute: '2-digit' }, d);
+  return T({ dateStyle: 'short' }, d) === T({ dateStyle: 'short' }, now()) ? t : T({ weekday: 'short' }, d) + ' ' + t; };
+const clock = ms => { ms = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(ms / 60) + ':' + String(ms % 60).padStart(2, '0'); };
+const ago = iso => { const m = Math.floor((now() - new Date(iso)) / 60000); return m < 1 ? 'just now' : m + ' min ago'; };
+const ST = { available: ['Available', 'ok'], cooldown: ['On cooldown', 'warn'], daily_limit: ['Today’s limit reached', 'bad'], weekly_limit: ['Week’s limit reached', 'bad'], closed: ['Closed', 'off'] };
+let toastT; function toast(m) { const e = $('#msg'); e.textContent = m; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, 5000); }
+
+function beep() {
+  if (!$('#snd').checked) return;
+  try { actx = actx || new AudioContext(); actx.resume();
+    const o = actx.createOscillator(), g = actx.createGain(); o.connect(g); g.connect(actx.destination); o.frequency.value = 880;
+    g.gain.setValueAtTime(.25, actx.currentTime); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + .7); o.start(); o.stop(actx.currentTime + .7);
+  } catch {}
+}
+document.addEventListener('click', () => { try { actx = actx || new AudioContext(); actx.resume(); } catch {} }, { once: true });
+
+/* ---------- login ---------- */
+const show = on => { $('#login').hidden = on; $('#panel').hidden = !on; };
+async function login() {
+  $('#lmsg').textContent = 'Checking…';
+  try {
+    const r = await rpc('admin_login', { p_password: $('#pw').value });
+    if (r.ok) { tok = r.token; localStorage.setItem('ms_admin', tok); $('#pw').value = ''; $('#lmsg').textContent = ''; start(); }
+    else $('#lmsg').textContent = r.message + (r.retry_after_seconds ? ` Try again in about ${Math.ceil(r.retry_after_seconds / 60)} min.` : '');
+  } catch { $('#lmsg').textContent = 'Network problem. Try again.'; }
+}
+$('#go').onclick = login;
+$('#pw').onkeydown = e => { if (e.key === 'Enter') login(); };
+$('#out').onclick = async () => { try { await A('admin_logout'); } catch {} localStorage.removeItem('ms_admin'); tok = ''; clearInterval(timer); show(false); };
+
+/* ---------- rendering ---------- */
+function renderPending() {
+  const p = S.pending, ids = p.map(r => r.id).concat(S.admin.guest_requests.map(g => 'g' + g.id));
+  if (seen === null) seen = new Set(ids); else if (ids.some(i => !seen.has(i))) beep();
+  ids.forEach(i => seen.add(i));
+  document.title = (ids.length ? `(${ids.length}) ` : '') + 'Host · ' + S.app_name;
+  $('#ph').textContent = `Requests (${ids.length})`;
+  $('#pending').innerHTML = p.length ? p.map(r => {
+    const ready = r.can_approve_at || S.server_time, wait = new Date(ready) - now() > 1500;
+    return `<article class="card req"><div class="bar2"><b>${esc(r.person)}${r.anonymous ? '<span class="tag">hidden from friends</span>' : ''}</b><small>${ago(r.created_at)}</small></div>
+      <div>${esc(r.location)} <span class="mute">(${esc(r.category)})</span></div>${r.note ? `<div>“${esc(r.note)}”</div>` : ''}
+      <small class="mute">Expires ${when(r.expires_at)}</small>
+      <div class="btns"><button class="primary" data-act="approve" data-id="${r.id}" data-ready="${ready}" ${wait ? 'disabled' : ''}>Approve</button>
+      <button class="ghost" data-act="deny" data-id="${r.id}">Deny</button>
+      <small data-notready="${ready}" ${wait ? '' : 'hidden'}>ready in <span data-until="${ready}">${clock(new Date(ready) - now())}</span></small>
+      <button class="link" data-act="force" data-id="${r.id}" data-notready="${ready}" ${wait ? '' : 'hidden'}>Approve anyway</button></div></article>`;
+  }).join('') : '<p class="mute">No requests waiting.</p>';
+}
+
+function renderTop() {
+  const c = S.cooldown, el = $('#cooldown');
+  if (c.active) { el.className = 'banner warn'; el.innerHTML = `Cooldown: <b data-until="${c.ends_at}">${clock(new Date(c.ends_at) - now())}</b> left. Next order at ${when(c.ends_at)}.`; }
+  else { el.className = 'banner ok'; el.textContent = 'No cooldown. Ready for the next order.'; }
+  $('#title').textContent = S.app_name + ' (host)';
+  $('#sitebox').style.cssText = 'margin-bottom:10px;' + (S.site_closed ? 'background:#ffd6d6;border-color:#c00' : '');
+  $('#sitebox').innerHTML = S.site_closed
+    ? `<b style="color:#900">MealShare is CLOSED to new orders.</b> Friends see: “${esc(S.closed_message)}” <div class="btns"><button class="primary" data-act="siteopen">Reopen MealShare</button></div>`
+    : `<b>MealShare is open.</b> <button class="ghost" data-act="siteclose">Close to new orders…</button>`;
+  $('#cats').innerHTML = S.categories.map(c => {
+    const [lab, cls] = ST[c.status] || [c.status, 'off'];
+    return `<li><span style="flex:1"><b>${esc(c.name)}</b><br><span class="mute">${c.daily_remaining ?? '∞'} left today · ${c.weekly_remaining ?? '∞'} left this week</span></span><span class="pill ${cls}" style="align-self:center">${lab}</span></li>`;
+  }).join('');
+}
+
+function renderForms() {
+  const sig = JSON.stringify([S.categories.map(c => c.locations.map(l => l.id)), S.admin.people.length]);
+  if (sig === lastSig) return;
+  lastSig = sig; const keep = $('#lloc').value;
+  $('#lloc').innerHTML = '<option value="">Choose a location…</option>' + S.categories.map(c =>
+    `<optgroup label="${esc(c.name)}">${c.locations.map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('')}</optgroup>`).join('');
+  $('#lloc').value = keep;
+  $('#people').innerHTML = S.admin.people.map(p => `<option value="${esc(p.name)}">`).join('');
+}
+
+function renderLog() {
+  $('#log').innerHTML = S.log.length ? S.log.map(e => {
+    const what = e.type === 'guest' ? `guest swipe${e.guest_name ? ' with ' + esc(e.guest_name) : ''}` : `${esc(e.location || e.category)} <span class="mute">(${esc(e.category)})</span>`;
+    return `<li class="${e.voided ? 'void' : ''}"><time>${when(e.at)}</time><span style="flex:1"><b>${esc(e.person)}</b>: ${what}${e.note ? ` <span class="mute">“${esc(e.note)}”</span>` : ''}</span>
+      <button class="ghost" data-act="${e.voided ? 'restore' : 'void'}" data-type="${e.type}" data-id="${e.id}">${e.voided ? 'Restore' : 'Undo'}</button></li>`;
+  }).join('') : '<li class="mute">Nothing logged this week.</li>';
+}
+
+function renderLocs() {
+  $('#locs').innerHTML = S.admin.locations.filter(l => l.active).map(l => {
+    const off = l.closed_until === 'infinity', closed = off || (l.closed_until && new Date(l.closed_until) > now());
+    return `<li><span style="flex:1">${esc(l.name)}${off ? '<span class="tag">switched off</span>' : closed ? `<span class="tag">closed until ${when(l.closed_until)}</span>` : ''}${l.accepts_mobile ? '' : '<span class="tag">no mobile orders</span>'}</span>
+      ${closed ? `<button class="ghost" data-act="close" data-mode="open" data-id="${l.id}">Reopen</button>`
+        : `<button class="ghost" data-act="close" data-mode="hour" data-id="${l.id}">1 hour</button><button class="ghost" data-act="close" data-mode="today" data-id="${l.id}">Today</button><button class="ghost" data-act="close" data-mode="off" data-id="${l.id}">Off</button>`}</li>`;
+  }).join('');
+}
+
+function renderSettings() {
+  const c = S.admin.config;
+  if (!cfgShown) {
+    $('#s_cd').value = c.cooldown_seconds / 60; $('#s_buf').value = c.cooldown_buffer_seconds; $('#s_exp').value = c.request_expiry_minutes;
+    $('#s_gt').value = c.guest_swipes_total; $('#s_gs').value = new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(new Date(c.guest_period_start));
+    $('#s_host').value = c.host_label; $('#s_url').value = c.app_url || ''; $('#s_det').checked = c.notify_include_details; cfgShown = true;
+  }
+  $('#ntfy').innerHTML = c.ntfy_topic ? `Notification topic: <code>${esc(c.ntfy_topic)}</code><br><small class="mute">In the ntfy app, subscribe to this topic. On Windows, open ${esc(c.ntfy_server)}/${esc(c.ntfy_topic)} in your browser and allow notifications.</small>`
+    : 'No notification topic is set.';
+  if (c.last_push_error) $('#ntfy').innerHTML += `<br><small style="color:var(--bad)">Last send error: ${esc(c.last_push_error)}</small>`;
+}
+
+function renderGuestReqs() {
+  $('#gpending').innerHTML = S.admin.guest_requests.map(g => `<article class="card req" style="border-left-color:var(--purple)">
+    <div class="bar2"><b>${esc(g.person)}: guest swipe</b><small>${ago(g.created_at)}</small></div>
+    ${g.note ? `<div>“${esc(g.note)}”</div>` : ''}<small class="mute">Expires ${when(g.expires_at)}</small>
+    <div class="btns"><button class="primary" data-act="gaccept" data-id="${g.id}">Accept</button><button class="ghost" data-act="gdecline" data-id="${g.id}">Decline</button></div></article>`).join('');
+}
+function renderRecent() {
+  const r = S.admin.recent_orders;
+  $('#recent').innerHTML = r.length ? r.map(o => `<li><time>${when(o.approved_at)}</time><span style="flex:1"><b>${esc(o.person)}</b>: ${esc(o.location)}</span>
+    ${o.has_receipt ? `<button class="ghost" data-act="rview" data-id="${o.id}">View</button><button class="ghost" data-act="attach" data-id="${o.id}">Replace</button><button class="ghost" data-act="rdel" data-id="${o.id}">Remove</button>`
+      : `<button class="ghost" data-act="attach" data-id="${o.id}">Attach receipt</button>`}</li>`).join('') : '<li class="mute">No orders approved in the last 3 hours.</li>';
+}
+
+/* ---------- sold-out marks ---------- */
+async function loadMenus() { try { const m = await rpc('get_menus'); if (m && !m.message) { MENUS = m; soSig = ''; if (S) renderSold(); } } catch {} }
+function optLabels(steps, set) { for (const s of steps || []) for (const o of s.options) { set.add(o.label); if (o.then) optLabels(o.then, set); } return set; }
+function renderSold() {
+  const sel = $('#soloc'), ids = Object.keys(MENUS);
+  const names = Object.fromEntries(S.admin.locations.map(l => [String(l.id), l.name]));
+  const want = ids.join(',');
+  if (sel.dataset.ids !== want) {
+    const keep = sel.value; sel.dataset.ids = want;
+    sel.innerHTML = ids.length ? ids.map(id => `<option value="${id}">${esc(names[id] || id)}</option>`).join('') : '<option value="">No menus loaded yet</option>';
+    if (keep && ids.includes(keep)) sel.value = keep;
+  }
+  const id = sel.value, m = MENUS[id];
+  const marks = S.admin.sold_out.filter(x => String(x.location_id) === id);
+  const sig = id + JSON.stringify(marks);
+  if (sig === soSig) return; soSig = sig;
+  if (!m) { $('#solist').innerHTML = ''; return; }
+  const has = (k, l) => marks.some(x => x.kind === k && x.label === l);
+  const box = (k, l) => `<label class="chk" style="margin:3px 0"><input type="checkbox" data-sok="${k}" data-sol="${esc(l)}" ${has(k, l) ? 'checked' : ''}><span>${esc(l)}</span></label>`;
+  const items = m.categories.flatMap(c => c.items.map(i => i.name));
+  const opts = [...m.categories.reduce((s, c) => { c.items.forEach(i => optLabels(i.steps, s)); return s; }, new Set())].sort();
+  $('#solist').innerHTML = `<fieldset class="st"><legend>Items</legend>${items.map(l => box('item', l)).join('')}</fieldset>`
+    + (opts.length ? `<fieldset class="st"><legend>Options (sold out everywhere at this location)</legend>${opts.map(l => box('option', l)).join('')}</fieldset>` : '');
+}
+$('#soloc').onchange = () => { soSig = ''; renderSold(); };
+$('#solist').addEventListener('change', async e => {
+  const i = e.target; if (!i.dataset.sok) return;
+  const r = await A('admin_set_sold_out', { p_location_id: +$('#soloc').value, p_kind: i.dataset.sok, p_label: i.dataset.sol, p_sold_out: i.checked });
+  if (!r.ok) { toast(r.message); i.checked = !i.checked; } poll();
+});
+$('#soclear').onclick = async () => {
+  if (!$('#soloc').value || !confirm('Clear every sold-out mark for this location?')) return;
+  const r = await A('admin_clear_sold_out', { p_location_id: +$('#soloc').value }); toast(r.ok ? 'Cleared.' : r.message); poll();
+};
+
+/* ---------- receipts ---------- */
+async function shrink(file) {   // phone screenshot -> small JPEG data URL
+  const url = URL.createObjectURL(file), img = new Image();
+  await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url; });
+  const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+  let q = 0.8, out = c.toDataURL('image/jpeg', q);
+  while (out.length > 1400000 && q > 0.35) { q -= 0.15; out = c.toDataURL('image/jpeg', q); }
+  return out;
+}
+$('#rfile').onchange = async () => {
+  const f = $('#rfile').files[0]; if (!f || !receiptFor) return;
+  toast('Uploading receipt…');
+  try { const img = await shrink(f); const r = await A('admin_attach_receipt', { p_request_id: receiptFor, p_image: img }); toast(r.ok ? 'Receipt sent to your friend.' : r.message); }
+  catch { toast('Could not read that image.'); }
+  receiptFor = 0; poll();
+};
+$('#viewer').addEventListener('click', e => { if (e.target.closest('[data-close]') || e.target.id === 'viewer') $('#viewer').hidden = true; });
+
+function render() { renderTop(); renderPending(); renderGuestReqs(); renderRecent(); renderForms(); renderLog(); renderLocs(); renderSold(); renderSettings(); }
+
+/* ---------- polling ---------- */
+async function poll() {
+  if (!tok) return;
+  try {
+    const s = await A('admin_get_state');
+    if (!s.ok) { if (s.reason === 'unauthorized') { localStorage.removeItem('ms_admin'); tok = ''; clearInterval(timer); show(false); } return; }
+    S = s; tz = s.timezone; skew = new Date(s.server_time) - Date.now(); render();
+    $('#live').textContent = 'Live. Updated ' + T({ hour: 'numeric', minute: '2-digit', second: '2-digit' }, now());
+  } catch { $('#live').textContent = 'Can’t reach the server. Retrying…'; }
+}
+function tick() {
+  document.querySelectorAll('[data-until]').forEach(e => { const ms = new Date(e.dataset.until) - now(); e.textContent = ms > 0 ? clock(ms) : '0:00'; });
+  document.querySelectorAll('[data-ready]').forEach(b => { b.disabled = new Date(b.dataset.ready) - now() > 1500; });
+  document.querySelectorAll('[data-notready]').forEach(b => { b.hidden = new Date(b.dataset.notready) - now() <= 1500; });
+}
+function start() { show(true); seen = null; cfgShown = false; poll(); clearInterval(timer); timer = setInterval(() => { poll(); tick(); }, 4000); clearInterval(tickT); tickT = setInterval(tick, 1000); loadMenus(); }
+
+/* ---------- actions ---------- */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const d = b.dataset, id = +d.id; let r; b.disabled = true;
+  try {
+    if (d.act === 'approve') r = await A('admin_approve_request', { p_request_id: id, p_force: false });
+    else if (d.act === 'force') {
+      if (!confirm('Approve this even though the rules say it isn’t available yet?')) { b.disabled = false; return; }
+      r = await A('admin_approve_request', { p_request_id: id, p_force: true });
+    } else if (d.act === 'deny') {
+      const why = prompt('Reason to show your friend (optional):', ''); if (why === null) { b.disabled = false; return; }
+      r = await A('admin_deny_request', { p_request_id: id, p_reason: why || null });
+    } else if (d.act === 'void' || d.act === 'restore') {
+      const restore = d.act === 'restore';
+      r = d.type === 'guest' ? await A('admin_void_guest_swipe', { p_id: id, p_restore: restore })
+        : await A('admin_void_swipe', { p_swipe_id: id, p_reason: null, p_restore: restore });
+    } else if (d.act === 'siteclose') {
+      const msg = prompt('Message friends will see (leave blank for the default):', '');
+      if (msg === null) { b.disabled = false; return; }
+      r = await A('admin_update_config', { p_changes: { site_closed: true, closed_message: msg } });
+      if (r.ok) toast('MealShare is closed to new orders. Waiting requests are still listed below.');
+    } else if (d.act === 'siteopen') {
+      r = await A('admin_update_config', { p_changes: { site_closed: false } });
+      if (r.ok) toast('MealShare is open again.');
+    } else if (d.act === 'gaccept' || d.act === 'gdecline') {
+      const accept = d.act === 'gaccept';
+      const why = accept ? null : prompt('Reason to show your friend (optional):', '');
+      if (why === null && !accept) { b.disabled = false; return; }
+      r = await A('admin_resolve_guest_request', { p_id: id, p_accept: accept, p_reason: why || null });
+      if (r.ok && accept) toast('Accepted. One guest swipe logged (undo it in the activity log if plans change).');
+    } else if (d.act === 'attach') {
+      receiptFor = id; $('#rfile').value = ''; $('#rfile').click(); b.disabled = false; return;
+    } else if (d.act === 'rview') {
+      r = await A('admin_get_receipt', { p_request_id: id });
+      if (r.ok) { $('#viewer img').src = r.image; $('#viewer').hidden = false; }
+    } else if (d.act === 'rdel') {
+      if (!confirm('Remove this receipt?')) { b.disabled = false; return; }
+      r = await A('admin_delete_receipt', { p_request_id: id });
+    } else if (d.act === 'close') {
+      const until = d.mode === 'today' ? S.periods.day_end : d.mode === 'hour' ? new Date(now() + 3600e3).toISOString() : d.mode === 'off' ? 'infinity' : null;
+      r = await A('admin_set_location_closed', { p_location_id: id, p_until: until });
+    }
+  } catch { r = { ok: false, message: 'Network problem. Try again.' }; }
+  if (r && !r.ok) toast(r.message || 'That did not work.');
+  await poll(); b.disabled = false;
+});
+
+$('#lf').onsubmit = async e => {
+  e.preventDefault(); const id = +$('#lloc').value, mins = +$('#lwhen').value;
+  if (!id) return toast('Choose a location.');
+  const r = await A('admin_log_swipe', { p_location_id: id, p_person_name: $('#lwho').value.trim() || null,
+    p_when: mins ? new Date(now() - mins * 60000).toISOString() : null, p_affects_cooldown: $('#lcd').checked });
+  toast(r.ok ? 'Swipe logged.' : r.message); if (r.ok) $('#lwho').value = ''; poll();
+};
+$('#gf').onsubmit = async e => {
+  e.preventDefault();
+  const r = await A('admin_log_guest_swipe', { p_guest_name: $('#gname').value.trim() || null });
+  toast(r.ok ? 'Guest swipe logged.' : r.message); if (r.ok) $('#gname').value = ''; poll();
+};
+$('#sf').onsubmit = async e => {
+  e.preventDefault();
+  const r = await A('admin_update_config', { p_changes: {
+    cooldown_seconds: Math.round($('#s_cd').value * 60), cooldown_buffer_seconds: +$('#s_buf').value, request_expiry_minutes: +$('#s_exp').value,
+    guest_swipes_total: +$('#s_gt').value, guest_period_start: $('#s_gs').value + ' 00:00 ' + tz, host_label: $('#s_host').value,
+    app_url: $('#s_url').value, notify_include_details: $('#s_det').checked } });
+  toast(r.ok ? 'Settings saved.' : r.message); cfgShown = false; poll();
+};
+$('#useurl').onclick = () => { $('#s_url').value = location.href.split('#')[0].split('?')[0]; };
+$('#copy').onclick = () => { navigator.clipboard.writeText(S.admin.config.ntfy_topic || '').then(() => toast('Topic copied.'), () => toast('Copy failed.')); };
+$('#test').onclick = async () => {
+  const r = await A('admin_test_notification');
+  toast(r.ok ? (r.topic_configured ? 'Test sent. It should arrive in a few seconds.' : 'No notification topic is set.') : r.message); poll();
+};
+$('#pf').onsubmit = async e => {
+  e.preventDefault();
+  const r = await A('admin_change_password', { p_old: $('#p_old').value, p_new: $('#p_new').value });
+  toast(r.ok ? 'Password changed. Other devices were logged out.' : r.message); if (r.ok) { $('#p_old').value = ''; $('#p_new').value = ''; }
+};
+
+/* ---------- go ---------- */
+if (!CFG.SUPABASE_URL || !CFG.SUPABASE_KEY) { $('#login').hidden = false; $('#lmsg').textContent = 'Fill in config.js first.'; }
+else if (tok) start(); else show(false);
+</script>
+</body>
+</html>

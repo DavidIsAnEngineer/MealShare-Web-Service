@@ -1,0 +1,3227 @@
+{
+  "schema_meta": {
+    "description": "Meal-swipe campus dining menu & UI customization flow for website scraping/modeling (UI controls are source of truth; checkout/scheduling excluded).",
+    "scope": "meal_swipe_only",
+    "source_note": "Merged and fully audited from gemini-code-1797633557486.json and frame extraction across all 9 source screen recordings (1000007264.mp4 through 1000007278.mp4)."
+  },
+  "global_ui_patterns": {
+    "shared_header": {
+      "controls": [
+        "back/location_icon",
+        "location_title",
+        "search_icon",
+        "horizontal_category_tabs"
+      ],
+      "footer": "Sticky CHECKOUT button (out of scope for flow modeling)."
+    },
+    "item_flow_modes": {
+      "direct_add": "Item detail page has no pagination dots; primary CTA is 'ADD TO ORDER'.",
+      "linear_wizard": "Item detail overview is dot 1 of N with CTA 'CUSTOMIZE'. Intermediate steps have 'PREVIOUS' and 'NEXT'; final step has 'PREVIOUS' and 'ADD TO ORDER'.",
+      "nested_bundle_wizard": "Used in Subway Meal Exchange. Parent bundle step row has a '>' chevron that launches a child wizard (dot 1 overview auto-skipped). Child final step button says 'CONTINUE' and commits back to the parent step."
+    }
+  },
+  "reusable_option_groups": {
+    "subway_post_protein_customization": {
+      "shared_across_proteins": true,
+      "steps": [
+        {
+          "header_text": "BREAD CHOICE",
+          "required": true,
+          "selection_mode": "single_radio",
+          "max_select": 1,
+          "unlimited_select": false,
+          "cta": "NEXT",
+          "options": [
+            {
+              "label": "Flatbread",
+              "default": true,
+              "disabled": false
+            },
+            {
+              "label": "Italian",
+              "default": false,
+              "disabled": false
+            },
+            {
+              "label": "Italian Herbs & Cheese",
+              "default": false,
+              "disabled": true
+            },
+            {
+              "label": "Wheat",
+              "default": false,
+              "disabled": false
+            }
+          ]
+        },
+        {
+          "header_text": "TOASTED",
+          "required": true,
+          "selection_mode": "single_radio",
+          "max_select": 1,
+          "unlimited_select": false,
+          "cta": "NEXT",
+          "options": [
+            {
+              "label": "Make it a Melt",
+              "default": true,
+              "disabled": false
+            },
+            {
+              "label": "Not Toasted",
+              "default": false,
+              "disabled": false
+            },
+            {
+              "label": "Toasted",
+              "default": false,
+              "disabled": false
+            }
+          ]
+        },
+        {
+          "header_text": "CHEESE",
+          "required": true,
+          "selection_mode": "single_radio",
+          "max_select": 1,
+          "unlimited_select": false,
+          "cta": "NEXT",
+          "options": [
+            {
+              "label": "American",
+              "default": true,
+              "disabled": false
+            },
+            {
+              "label": "No Cheese",
+              "default": false,
+              "disabled": false
+            },
+            {
+              "label": "Pepper Jack",
+              "default": false,
+              "disabled": false
+            },
+            {
+              "label": "Provolone",
+              "default": false,
+              "disabled": false
+            },
+            {
+              "label": "Shredded Cheese",
+              "default": false,
+              "disabled": false
+            }
+          ]
+        },
+        {
+          "header_text": "VEGGIES",
+          "required": false,
+          "selection_mode": "multi_checkbox",
+          "max_select": 4,
+          "unlimited_select": false,
+          "cta": "NEXT",
+          "options": [
+            {
+              "label": "Cucumbers",
+              "default": false,
+              "disabled": false
+            },
+            {
+              "label": "Lettuce",
+              "default": false,
+              "disabled": false
+            },
+            {
+              "label": "Onions",
+              "default": false,
+              "disabled": false
+            },
+            {
+              "label": "Spinach",
+              "default": false,
+              "disabled": false
+            },
+            {
+              "label": "Tomatoes",
+              "default": false,
+              "disabled": false
+            }
+          ]
+        },
+        {
+          "header_text": "SAUCES",
+          "required": false,
+          "selection_mode": "multi_checkbox",
+          "max_select": 2,
+          "unlimited_select": false,
+          "cta": "CONTINUE",
+          "options": [
+            {
+              "label": "Chipotle Sauce",
+              "default": false,
+              "disabled": false
+            },
+            {
+              "label": "Honey Mustard",
+              "default": false,
+              "disabled": false
+            },
+            {
+              "label": "Mayonaise",
+              "default": false,
+              "disabled": false
+            },
+            {
+              "label": "Sweet Onion Sauce",
+              "default": false,
+              "disabled": false
+            }
+          ]
+        }
+      ]
+    },
+    "subway_cookies": {
+      "header_text": "COOKIES",
+      "required": true,
+      "selection_mode": "single_radio",
+      "max_select": 1,
+      "unlimited_select": false,
+      "cta": "CONTINUE",
+      "options": [
+        {
+          "label": "2 Chocolate Chip Cookies",
+          "default": true,
+          "disabled": false
+        },
+        {
+          "label": "2 Oatmeal Raisin Cookies",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "2 Raspberry Cheesecake Cookies",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "2 White Macadamia Cookies",
+          "default": false,
+          "disabled": false
+        }
+      ]
+    },
+    "subway_chips": {
+      "header_text": "CHIPS",
+      "required": true,
+      "selection_mode": "single_radio",
+      "max_select": 1,
+      "unlimited_select": false,
+      "cta": "CONTINUE",
+      "options": [
+        {
+          "label": "BBQ",
+          "default": true,
+          "disabled": false
+        },
+        {
+          "label": "Cool Ranch Doritos",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Lays",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Nacho Cheese Doritos",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Sun Chips Garden Salsa",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Jalapeno",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Sea Salt and Vinegar",
+          "default": false,
+          "disabled": false
+        }
+      ]
+    },
+    "den_drink": {
+      "header_text": "CHOOSE YOUR DRINK",
+      "required": true,
+      "selection_mode": "single_radio",
+      "max_select": 1,
+      "unlimited_select": false,
+      "options": [
+        {
+          "label": "Coffee",
+          "default": false,
+          "disabled": true
+        },
+        {
+          "label": "Fountain Drink",
+          "default": true,
+          "disabled": false,
+          "cup_only": true
+        },
+        {
+          "label": "No Beverage",
+          "default": false,
+          "disabled": false
+        }
+      ]
+    },
+    "den_side": {
+      "header_text": "PICK YOUR SIDE",
+      "required": true,
+      "selection_mode": "single_radio",
+      "max_select": 1,
+      "unlimited_select": false,
+      "options": [
+        {
+          "label": "Fries",
+          "calorie_delta": "+340 Cals",
+          "default": true,
+          "disabled": false
+        },
+        {
+          "label": "No Fries",
+          "default": false,
+          "disabled": false
+        }
+      ]
+    },
+    "den_no_meat": {
+      "header_text": "NO MEAT",
+      "required": false,
+      "selection_mode": "single_checkbox",
+      "max_select": 1,
+      "unlimited_select": false,
+      "options": [
+        {
+          "label": "NO Meat",
+          "default": false,
+          "disabled": false
+        }
+      ]
+    },
+    "den_no_cheese": {
+      "header_text": "NO CHEESE",
+      "required": false,
+      "selection_mode": "single_checkbox",
+      "max_select": 1,
+      "unlimited_select": false,
+      "options": [
+        {
+          "label": "NO Cheese",
+          "default": false,
+          "disabled": false
+        }
+      ]
+    },
+    "den_customize_burger": {
+      "header_text": "CUSTOMIZE YOUR BURGER",
+      "required": false,
+      "selection_mode": "multi_checkbox",
+      "max_select": null,
+      "unlimited_select": true,
+      "options": [
+        {
+          "label": "No Bun",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "No Cheese",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "No Lettuce",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "No Pickles",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "No Tomato",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "No Onion",
+          "default": false,
+          "disabled": false
+        }
+      ]
+    },
+    "den_dressing": {
+      "header_text": "CHOOSE YOU DRESSING",
+      "required": true,
+      "selection_mode": "single_radio",
+      "max_select": 1,
+      "unlimited_select": false,
+      "options": [
+        {
+          "label": "Chipotle",
+          "default": true,
+          "disabled": false
+        },
+        {
+          "label": "Honey Mustard",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Ranch",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "No Dressing",
+          "default": false,
+          "disabled": false
+        }
+      ]
+    },
+    "hec_pizza_slice": {
+      "header_text": "PIZZA SLICE",
+      "required": true,
+      "selection_mode": "single_radio",
+      "max_select": 1,
+      "unlimited_select": false,
+      "options": [
+        {
+          "label": "Breakfast Pizza",
+          "default": true,
+          "disabled": false
+        },
+        {
+          "label": "Pepperoni",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Three Cheese",
+          "default": false,
+          "disabled": false,
+          "dietary_tags": [
+            "vegetarian"
+          ]
+        }
+      ]
+    },
+    "hec_chips": {
+      "header_text": "CHIPS",
+      "required": true,
+      "selection_mode": "single_radio",
+      "max_select": 1,
+      "unlimited_select": false,
+      "options": [
+        {
+          "label": "BBQ",
+          "default": true,
+          "disabled": false
+        },
+        {
+          "label": "Cool Ranch Doritos",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Lays",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Miss Vickies Sea Salt & Vinegar",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Nacho Cheese Doritos",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Ruffles Sour Cream and Cheddar",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Sun Chips Garden Salsa",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Sun Chips Harvest Cheddar",
+          "default": false,
+          "disabled": false
+        }
+      ]
+    },
+    "hec_coffee_drinks": {
+      "header_text": "COFFEE DRINKS",
+      "required": false,
+      "selection_mode": "multi_checkbox",
+      "max_select": null,
+      "unlimited_select": true,
+      "options": [
+        {
+          "label": "Almond Milk",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Caramel Flavoring",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Chocolate Flavoring",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Extra Espresso Shot",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Soy Milk",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Steamed Milk",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Vanilla Flavoring",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Whipped Cream",
+          "default": false,
+          "disabled": false
+        }
+      ]
+    },
+    "tomlinson_format": {
+      "header_text": "LAVASH, SALAD OR BOWL",
+      "required": true,
+      "selection_mode": "single_radio",
+      "max_select": 1,
+      "unlimited_select": false,
+      "options": [
+        {
+          "label": "Lavash",
+          "default": true,
+          "disabled": false
+        },
+        {
+          "label": "Salad",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Bowl with Lemon Scented Rice",
+          "default": false,
+          "disabled": false
+        }
+      ]
+    },
+    "jolly_combo_drink": {
+      "header_text": "COMBO DRINK",
+      "required": true,
+      "selection_mode": "single_radio",
+      "max_select": 1,
+      "unlimited_select": false,
+      "options": [
+        {
+          "label": "No Drink",
+          "default": true,
+          "disabled": false
+        },
+        {
+          "label": "Water",
+          "default": false,
+          "disabled": false
+        }
+      ]
+    },
+    "jolly_combo_side": {
+      "header_text": "COMBO SIDE",
+      "required": true,
+      "selection_mode": "single_radio",
+      "max_select": 1,
+      "unlimited_select": false,
+      "options": [
+        {
+          "label": "Fries",
+          "default": true,
+          "disabled": false
+        },
+        {
+          "label": "No Side",
+          "default": false,
+          "disabled": false
+        }
+      ]
+    },
+    "elephant_coffee_options": {
+      "header_text": "COFFEE OPTIONS",
+      "required": true,
+      "selection_mode": "single_radio",
+      "max_select": 1,
+      "unlimited_select": false,
+      "options": [
+        {
+          "label": "Americano (Hot)",
+          "default": true,
+          "disabled": false
+        },
+        {
+          "label": "Americano (Iced)",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Brewed Coffee (Hot)",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Decaf Coffee",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Cappuccino",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Cold Brew",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Hot Chocolate",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Latte (Hot)",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Latte (Iced)",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Mocha (Hot)",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Mocha (Iced)",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "No Beverage",
+          "default": false,
+          "disabled": false
+        }
+      ]
+    },
+    "elephant_syrup_options": {
+      "header_text": "SYRUP FLAVOR OPTIONS",
+      "required": false,
+      "selection_mode": "multi_checkbox",
+      "max_select": 1,
+      "unlimited_select": false,
+      "options": [
+        {
+          "label": "Caramel",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Classic",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Vanilla",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "No Syrup",
+          "default": false,
+          "disabled": false
+        }
+      ]
+    },
+    "elephant_tea_flavors": {
+      "header_text": "TEA FLAVORS",
+      "required": true,
+      "selection_mode": "single_radio",
+      "max_select": 1,
+      "unlimited_select": false,
+      "options": [
+        {
+          "label": "Breakfast Blend",
+          "default": true,
+          "disabled": false
+        },
+        {
+          "label": "Brewed Iced Tea",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Earl Grey",
+          "default": false,
+          "disabled": true
+        },
+        {
+          "label": "Golden Chai",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Iced Chai Latte",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Hot Chai Tea Latte",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Numi - Golden Chai",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Numi - Mate Lemon",
+          "default": false,
+          "disabled": true
+        },
+        {
+          "label": "Numi - Moroccan Mint",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Numi - Earl Grey",
+          "default": false,
+          "disabled": true
+        },
+        {
+          "label": "Numi - Emperor's PU-ERH",
+          "default": false,
+          "disabled": true
+        },
+        {
+          "label": "Numi - Hibiscus",
+          "default": false,
+          "disabled": true
+        },
+        {
+          "label": "None",
+          "default": false,
+          "disabled": false
+        }
+      ]
+    },
+    "elephant_milk_options": {
+      "header_text": "MILK AND ALTERNATIVES",
+      "required": true,
+      "selection_mode": "single_radio",
+      "max_select": 1,
+      "unlimited_select": false,
+      "options": [
+        {
+          "label": "Whole Milk",
+          "default": true,
+          "disabled": false
+        },
+        {
+          "label": "Half and Half",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Soy Milk",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "No milk",
+          "default": false,
+          "disabled": false
+        }
+      ]
+    },
+    "elephant_bakery_choice": {
+      "header_text": "BAKERY CHOICE",
+      "required": true,
+      "selection_mode": "single_radio",
+      "max_select": 1,
+      "unlimited_select": false,
+      "options": [
+        {
+          "label": "Brownie swirl",
+          "default": true,
+          "disabled": false
+        },
+        {
+          "label": "Butter croissant",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Morning Glory Muffin",
+          "default": false,
+          "disabled": true
+        },
+        {
+          "label": "Pinwheel",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Raspberry Danish",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Wheat croissant",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Daily Bakery Item",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Chocolate Chip Cookie",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Double Chocolate Muffin",
+          "default": false,
+          "disabled": true
+        },
+        {
+          "label": "Lemon Bar",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Oatmeal Raisin Cookie",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Raspberry Oat Bar",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Blueberry Muffin",
+          "default": false,
+          "disabled": false
+        }
+      ]
+    },
+    "elephant_bread_type": {
+      "header_text": "BREAD TYPE",
+      "required": true,
+      "selection_mode": "single_radio",
+      "max_select": 1,
+      "unlimited_select": false,
+      "options": [
+        {
+          "label": "English Muffin",
+          "calorie_delta": "+190 Cals",
+          "default": true,
+          "disabled": false
+        },
+        {
+          "label": "Plain Bagel (Plain)",
+          "calorie_delta": "+270 Cals",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Sesame Everything Bagel (Plain)",
+          "calorie_delta": "+280 Cals",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Whole Wheat Bagel",
+          "calorie_delta": "+260 Cals",
+          "default": false,
+          "disabled": true
+        },
+        {
+          "label": "Everything Bagel Cream Cheese",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Plain Bagel with Cream Cheese",
+          "default": false,
+          "disabled": false
+        }
+      ]
+    },
+    "elephant_egg_option": {
+      "header_text": "EGG OPTION",
+      "required": false,
+      "selection_mode": "multi_checkbox",
+      "max_select": 1,
+      "unlimited_select": false,
+      "options": [
+        {
+          "label": "Cage Free Egg",
+          "calorie_delta": "+100 Cals",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "No Egg",
+          "default": false,
+          "disabled": false
+        }
+      ]
+    },
+    "elephant_cheese_options": {
+      "header_text": "CHEESE OPTIONS",
+      "required": false,
+      "selection_mode": "multi_checkbox",
+      "max_select": 1,
+      "unlimited_select": false,
+      "options": [
+        {
+          "label": "Cheddar",
+          "calorie_delta": "+110 Cals",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Provolone Cheese",
+          "calorie_delta": "+100 Cals",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "No Cheese",
+          "default": false,
+          "disabled": false
+        }
+      ]
+    },
+    "elephant_meat_options": {
+      "header_text": "MEAT OPTIONS",
+      "required": false,
+      "selection_mode": "multi_checkbox",
+      "max_select": 1,
+      "unlimited_select": false,
+      "options": [
+        {
+          "label": "Pork Sausage",
+          "calorie_delta": "+200 Cals",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Turkey Sausage",
+          "calorie_delta": "+60 Cals",
+          "default": false,
+          "disabled": true
+        }
+      ]
+    },
+    "hec_dole_juice": {
+      "header_text": "DOLE JUICE",
+      "required": true,
+      "selection_mode": "single_radio",
+      "max_select": 1,
+      "unlimited_select": false,
+      "options": [
+        {
+          "label": "Apple Juice",
+          "default": true,
+          "disabled": false
+        },
+        {
+          "label": "Cran-Apple Juice",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Cranberry Juice",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Grape Juice",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Grapefruit Juice",
+          "default": false,
+          "disabled": false
+        }
+      ]
+    },
+    "jolly_quesadilla_sour_cream": {
+      "header_text": "QUESADILLA SOUR CREAM",
+      "required": true,
+      "selection_mode": "single_radio",
+      "max_select": 1,
+      "unlimited_select": false,
+      "options": [
+        {
+          "label": "No Sour Cream",
+          "default": true,
+          "disabled": false
+        },
+        {
+          "label": "Sour Cream",
+          "default": false,
+          "disabled": false
+        }
+      ]
+    },
+    "jolly_swipe_side_sauce": {
+      "header_text": "SWIPE SIDE SAUCE",
+      "required": true,
+      "selection_mode": "single_radio",
+      "max_select": 1,
+      "unlimited_select": false,
+      "options": [
+        {
+          "label": "No Side Sauce",
+          "default": true,
+          "disabled": false
+        },
+        {
+          "label": "Side BBQ Sauce",
+          "default": false,
+          "disabled": false
+        }
+      ]
+    },
+    "jolly_croutons": {
+      "header_text": "CROUTONS",
+      "required": true,
+      "selection_mode": "single_radio",
+      "max_select": 1,
+      "unlimited_select": false,
+      "options": [
+        {
+          "label": "Croutons",
+          "default": true,
+          "disabled": false
+        },
+        {
+          "label": "No Croutons",
+          "default": false,
+          "disabled": false
+        }
+      ]
+    },
+    "jolly_shake_customize": {
+      "header_text": "CUSTOMIZE",
+      "required": false,
+      "selection_mode": "multi_checkbox",
+      "max_select": null,
+      "unlimited_select": true,
+      "options": [
+        {
+          "label": "No Whipped Cream",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Whipped Cream",
+          "default": false,
+          "disabled": false
+        }
+      ]
+    },
+    "elephant_sandwich_or_snack": {
+      "header_text": "SANDWICH OR SNACK OPTION",
+      "required": false,
+      "selection_mode": "multi_checkbox",
+      "max_select": 1,
+      "unlimited_select": false,
+      "options": [
+        {
+          "label": "Fruit Cup",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Yogurt Parfait",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Overnight Oats",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "House Salad",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Ham and Swiss Sandwich",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Peanut Butter and Jelly Sandwich",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Buffalo Tofu Wrap",
+          "default": false,
+          "disabled": true
+        },
+        {
+          "label": "Tuna with Pita",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Turkey and Cheddar Sandwich",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Sushi",
+          "default": false,
+          "disabled": true
+        },
+        {
+          "label": "English muffin (with butter)",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Everything Bagel w cream cheese",
+          "default": false,
+          "disabled": true
+        },
+        {
+          "label": "Everything Bagel with butter",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Hummus with vegetables and pita",
+          "default": false,
+          "disabled": true
+        },
+        {
+          "label": "Plain Bagel with butter",
+          "default": false,
+          "disabled": false
+        },
+        {
+          "label": "Plain Bagel with cream cheese",
+          "default": false,
+          "disabled": false
+        }
+      ]
+    }
+  },
+  "locations": [
+    {
+      "location_id": "subway",
+      "display_name": "SUBWAY",
+      "building": "TOMLINSON MARKETPLACE",
+      "address": "2121 Martin Luther King Dr",
+      "hours": "Mon–Thurs, 10am–5pm and Fri, 10am–3pm",
+      "categories": [
+        {
+          "category_name": "MEAL EXCHANGE",
+          "items": [
+            {
+              "item_name": "6 Inch Sub Meal",
+              "available": true,
+              "flow_mode": "nested_bundle_wizard",
+              "steps": [
+                {
+                  "header_text": "6 INCH SUB",
+                  "required": true,
+                  "selection_mode": "single_radio_with_subwizard",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT",
+                  "options": [
+                    {
+                      "label": "Turkey 6 Inch",
+                      "post_protein_ref": "subway_post_protein_customization"
+                    },
+                    {
+                      "label": "Egg and Cheese 6 Inch",
+                      "post_protein_ref": "subway_post_protein_customization"
+                    },
+                    {
+                      "label": "Grilled Chicken 6 Inch",
+                      "post_protein_ref": "subway_post_protein_customization"
+                    },
+                    {
+                      "label": "Veggie Delight 6 Inch",
+                      "post_protein_ref": "subway_post_protein_customization"
+                    },
+                    {
+                      "label": "Ham 6 inch",
+                      "post_protein_ref": "subway_post_protein_customization"
+                    }
+                  ]
+                },
+                {
+                  "header_text": "SIDE",
+                  "required": true,
+                  "selection_mode": "single_radio_with_subwizard",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT",
+                  "options": [
+                    {
+                      "label": "Cookie",
+                      "option_group_ref": "subway_cookies"
+                    },
+                    {
+                      "label": "Chips",
+                      "option_group_ref": "subway_chips"
+                    },
+                    {
+                      "label": "SUB0216",
+                      "deprecated_noop": true,
+                      "excluded_from_flow": true
+                    }
+                  ]
+                },
+                {
+                  "header_text": "BEVERAGE",
+                  "required": true,
+                  "selection_mode": "single_radio",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER",
+                  "options": [
+                    {
+                      "label": "Fountain Drink",
+                      "default": false,
+                      "disabled": false,
+                      "customizable": false,
+                      "cup_only": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "item_name": "12 Inch Sub Meal",
+              "available": true,
+              "flow_mode": "nested_bundle_wizard",
+              "steps": [
+                {
+                  "header_text": "12 INCH SUB",
+                  "required": true,
+                  "selection_mode": "single_radio_with_subwizard",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT",
+                  "options": [
+                    {
+                      "label": "Turkey 12 inch",
+                      "post_protein_ref": "subway_post_protein_customization"
+                    },
+                    {
+                      "label": "Egg and Cheese 12 inch",
+                      "post_protein_ref": "subway_post_protein_customization"
+                    },
+                    {
+                      "label": "Grilled Chicken 12 inch",
+                      "post_protein_ref": "subway_post_protein_customization"
+                    },
+                    {
+                      "label": "Veggie Delight 12 inch",
+                      "post_protein_ref": "subway_post_protein_customization"
+                    },
+                    {
+                      "label": "Ham 12 inch",
+                      "post_protein_ref": "subway_post_protein_customization"
+                    }
+                  ]
+                },
+                {
+                  "header_text": "SIDE",
+                  "required": true,
+                  "selection_mode": "single_radio_with_subwizard",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT",
+                  "options": [
+                    {
+                      "label": "Cookie",
+                      "option_group_ref": "subway_cookies"
+                    },
+                    {
+                      "label": "Chips",
+                      "option_group_ref": "subway_chips"
+                    },
+                    {
+                      "label": "SUB0216",
+                      "deprecated_noop": true,
+                      "excluded_from_flow": true
+                    }
+                  ]
+                },
+                {
+                  "header_text": "BEVERAGE",
+                  "required": true,
+                  "selection_mode": "single_radio",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER",
+                  "options": [
+                    {
+                      "label": "Fountain Drink",
+                      "default": false,
+                      "disabled": false,
+                      "customizable": false,
+                      "cup_only": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "location_id": "pk_at_cwru",
+      "display_name": "PK AT CWRU",
+      "building": "TINKHAM VEALE UNIVERSITY CENTER",
+      "address": "11038 Bellflower Rd",
+      "hours": "Mon–Fri, 11am–7pm",
+      "categories": [
+        {
+          "category_name": "MEAL SWIPES BUNDLES",
+          "items": [
+            {
+              "item_name": "Chicken Tender Box",
+              "available": true,
+              "flow_mode": "direct_add",
+              "steps": []
+            },
+            {
+              "item_name": "Crispy Chicken Wrap",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "header_text": "PK CHICKEN",
+                  "required": false,
+                  "selection_mode": "single_checkbox",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER",
+                  "options": [
+                    {
+                      "label": "Crispy Chicken Blackened",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "Crispy Chicken Original",
+                      "default": false,
+                      "disabled": false
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "item_name": "Loaded Mac N Cheese",
+              "available": true,
+              "flow_mode": "direct_add",
+              "steps": []
+            },
+            {
+              "item_name": "Cheese and Ground Beef Nachos",
+              "available": true,
+              "flow_mode": "direct_add",
+              "steps": []
+            },
+            {
+              "item_name": "Grilled Cheese and Tomato Soup",
+              "available": true,
+              "flow_mode": "direct_add",
+              "steps": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "location_id": "the_den",
+      "display_name": "THE DEN",
+      "building": "NORTH CAMPUS DINER",
+      "address": "11419 Bellflower Rd",
+      "hours": "Mon–Wed, 4pm–12am and Thurs–Sun, 4pm–2am",
+      "categories": [
+        {
+          "category_name": "MEAL PLAN COMBOS",
+          "items": [
+            {
+              "item_name": "Black-Bean and Quinoa Burger Wrap combo",
+              "available": true,
+              "dietary_tags": [
+                "vegan"
+              ],
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "den_drink",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "Sausage Egg Cheese Melt",
+              "available": false,
+              "steps": []
+            },
+            {
+              "item_name": "Bacon Egg Cheese Melt",
+              "available": true,
+              "calories": 850,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "den_drink",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "den_no_meat",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "den_no_cheese",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "den_side",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "Ham Egg & Cheese Melt Combo",
+              "available": true,
+              "calories": 810,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "den_drink",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "den_side",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "den_no_meat",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "den_no_cheese",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "Slam Melt Combo",
+              "available": true,
+              "calories": 980,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "den_drink",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "den_side",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "3 pc Chicken Tenders Combo with Fries",
+              "available": true,
+              "calories": 930,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "den_drink",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "den_side",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "Little Den Burger Combo with Fries",
+              "available": true,
+              "calories": 750,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "den_customize_burger",
+                  "max_select": null,
+                  "unlimited_select": true,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "den_drink",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "den_side",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "Black-Bean and Quinoa Burger combo",
+              "available": true,
+              "calories": 340,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "den_customize_burger",
+                  "max_select": null,
+                  "unlimited_select": true,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "den_drink",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "den_side",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "Chicken N Bacon Brioche Melt with Fries",
+              "available": true,
+              "calories": 1140,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "den_drink",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "den_side",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "Fried Cheese Melt with Fries",
+              "available": false,
+              "calories": 1050,
+              "dietary_tags": [
+                "vegetarian"
+              ],
+              "steps": []
+            },
+            {
+              "item_name": "Turkey BLT Sandwich Combo with Fries",
+              "available": true,
+              "calories": 1080,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "den_side",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "den_drink",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "Garden Salad Combo",
+              "available": true,
+              "calories": 160,
+              "dietary_tags": [
+                "vegan"
+              ],
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "den_drink",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "den_dressing",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "Crispy Chicken Salad Combo",
+              "available": true,
+              "calories": 730,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "den_dressing",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "den_drink",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "Southwest Chicken Salad Combo",
+              "available": true,
+              "calories": 770,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "den_dressing",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "den_drink",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "2 pc Mozzarella Sticks Combo with Fries",
+              "available": true,
+              "calories": 1000,
+              "dietary_tags": [
+                "vegetarian"
+              ],
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "den_drink",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "den_side",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "location_id": "hec_cafe",
+      "display_name": "HEC CAFE",
+      "building": "SAMSON PAVILION",
+      "address": "9501 Euclid Ave",
+      "hours": "Mon–Thurs, 7:30am–4:30pm and Fri, 7:30am–2pm",
+      "categories": [
+        {
+          "category_name": "GRILL & HEARTH BREAKFAST",
+          "items": [
+            {
+              "item_name": "Two Eggs with Choice of Meat Potatoes",
+              "available": true,
+              "flow_mode": "direct_add",
+              "steps": []
+            },
+            {
+              "item_name": "Breakfast Burrito",
+              "available": true,
+              "flow_mode": "direct_add",
+              "steps": []
+            }
+          ]
+        },
+        {
+          "category_name": "GRILL & HEARTH LUNCH",
+          "items": [
+            {
+              "item_name": "2 Slices of Pizza",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "hec_pizza_slice",
+                  "step_label": "PIZZA SLICE 1",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "hec_pizza_slice",
+                  "step_label": "PIZZA SLICE 2",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "category_name": "BREAD & PICKLE LUNCH",
+          "items": [
+            {
+              "item_name": "Whole Sandwich",
+              "available": true,
+              "flow_mode": "direct_add",
+              "steps": []
+            }
+          ]
+        },
+        {
+          "category_name": "BOARD SALADS",
+          "items": [
+            {
+              "item_name": "Entree Salad",
+              "available": true,
+              "flow_mode": "direct_add",
+              "steps": []
+            }
+          ]
+        },
+        {
+          "category_name": "PICK YOUR SIDE",
+          "items": [
+            {
+              "item_name": "Chips",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "hec_chips",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "Hand Fruit",
+              "available": true,
+              "dietary_tags": [
+                "vegan"
+              ],
+              "flow_mode": "direct_add",
+              "steps": []
+            }
+          ]
+        },
+        {
+          "category_name": "PICK YOUR DRINK",
+          "items": [
+            {
+              "item_name": "Coffee",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "hec_coffee_drinks",
+                  "max_select": null,
+                  "unlimited_select": true,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "Juice",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "hec_dole_juice",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "location_id": "tomlinson_cafe",
+      "display_name": "TOMLINSON CAFE",
+      "building": "TOMLINSON MARKETPLACE",
+      "address": "2121 Martin Luther King Dr",
+      "hours": "Mon–Thurs, 8am–6pm and Fri, 8am–4pm",
+      "categories": [
+        {
+          "category_name": "MEAL SWIPE FOOD",
+          "items": [
+            {
+              "item_name": "Lemon Oregano Tempeh Meal Swipe",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "tomlinson_format",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "header_text": "REMOVE INGREDIENTS",
+                  "required": false,
+                  "selection_mode": "multi_checkbox",
+                  "max_select": 11,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER",
+                  "options": [
+                    {
+                      "label": "Sauce on the Side",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Tempeh",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Romaine Lettuce",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Feta Cheese",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Pepperoncini Peppers",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Red Cabbage",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Tomato",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Red Onion",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Cucumber",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Crispy Fried Chickpeas",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Tzatziki Sauce",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Lemon Oregano Vinaigrette",
+                      "default": false,
+                      "disabled": false
+                    }
+                  ]
+                }
+              ],
+              "dietary_tags": [
+                "vegetarian"
+              ]
+            },
+            {
+              "item_name": "Crispy Sesame Garlic Tofu Meal Swipe",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "tomlinson_format",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "header_text": "REMOVE INGREDIENTS",
+                  "required": false,
+                  "selection_mode": "multi_checkbox",
+                  "max_select": 9,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER",
+                  "options": [
+                    {
+                      "label": "Sauce on the Side",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Tofu",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Dill Tahini Quinoa",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Arcadian Lettuce",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Tomato",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Cucumber",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Feta Cheese",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Corn",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Crispy Fried Chickpeas",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Lemon Yogurt Tahini Dressing",
+                      "default": false,
+                      "disabled": false
+                    }
+                  ]
+                }
+              ],
+              "dietary_tags": [
+                "vegetarian"
+              ]
+            },
+            {
+              "item_name": "Greek Chicken Meal Swipe",
+              "available": true,
+              "dietary_tags": [
+                "halal"
+              ],
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "tomlinson_format",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "header_text": "REMOVE INGREDIENTS",
+                  "required": false,
+                  "selection_mode": "multi_checkbox",
+                  "max_select": 10,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER",
+                  "options": [
+                    {
+                      "label": "Sauce on the Side",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Yogurt-marinated Greek Chix",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Kalamata Olives",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Feta Cheese",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Red Cabbage",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Tomato",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Red Onion",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Bell Peppers",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Crispy Fried Chickpeas",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Cucumber",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Tzatziki Sauce",
+                      "default": false,
+                      "disabled": false
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "item_name": "Shawarma Chicken Meal Swipe",
+              "available": true,
+              "dietary_tags": [
+                "halal"
+              ],
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "tomlinson_format",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "header_text": "REMOVE INGREDIENTS",
+                  "required": false,
+                  "selection_mode": "multi_checkbox",
+                  "max_select": 8,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER",
+                  "options": [
+                    {
+                      "label": "Sauce on the Side",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Chicken",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Romaine Lettuce",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Red Cabbage",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Tomato",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Red Onion",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Cucumber",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Garlic aioli",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No Tzatziki Sauce",
+                      "default": false,
+                      "disabled": false
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "location_id": "the_jolly_scholar",
+      "display_name": "THE JOLLY SCHOLAR",
+      "building": "THWING CENTER",
+      "address": "11111 Euclid Ave",
+      "hours": "Closed from Dec 18th to Jan 3rd.",
+      "categories": [
+        {
+          "category_name": "LIMITED SWIPE ITEMS",
+          "items": [
+            {
+              "item_name": "BBQ Pork Ribs Swipe",
+              "available": false,
+              "steps": []
+            }
+          ]
+        },
+        {
+          "category_name": "SWIPE STARTERS",
+          "items": [
+            {
+              "item_name": "Chips & Dips Combo",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "jolly_combo_drink",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "Falafel Nuggets of Greatness Combo",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "jolly_combo_drink",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "Swipe Fries with Queso Combo",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "jolly_combo_drink",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "2 Garlic Herb Soft Pretzels Combo",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "jolly_combo_drink",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "Jolly Mozzarella Cheese Sticks Combo",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "jolly_combo_drink",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "Pile of Onion Rings Combo",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "jolly_combo_drink",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "category_name": "SWIPE SANDWICHES",
+          "items": [
+            {
+              "item_name": "Swipe Pulled Pork Combo",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "jolly_combo_side",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "jolly_combo_drink",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "Swipe Grilled Cheese Combo",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "jolly_combo_side",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "jolly_combo_drink",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "Swipe Hot Chicken Sandwich Combo",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "jolly_combo_side",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "jolly_combo_drink",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "category_name": "SWIPE QUESADILLAS",
+          "items": [
+            {
+              "item_name": "Swipe Cheese Quesadilla Combo",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "header_text": "CHIPS AND SALSA",
+                  "required": true,
+                  "selection_mode": "single_radio",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT",
+                  "options": [
+                    {
+                      "label": "No Chips nor Salsa",
+                      "default": true,
+                      "disabled": false
+                    },
+                    {
+                      "label": "Just Chips",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "Just Salsa",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "Chips and Salsa",
+                      "default": false,
+                      "disabled": false
+                    }
+                  ]
+                },
+                {
+                  "option_group_ref": "jolly_quesadilla_sour_cream",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "jolly_combo_drink",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "category_name": "SWIPE BURGERS",
+          "items": [
+            {
+              "item_name": "Chickpea Burger Combo",
+              "available": false,
+              "steps": [],
+              "dietary_tags": [
+                "vegetarian"
+              ]
+            },
+            {
+              "item_name": "Swipe Cheeseburger Combo",
+              "available": false,
+              "steps": []
+            }
+          ]
+        },
+        {
+          "category_name": "SWIPE WINGS & THINGS",
+          "items": [
+            {
+              "item_name": "Roast Chicken Combo",
+              "available": false,
+              "steps": []
+            },
+            {
+              "item_name": "Swipe Chicken Strips Combo",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "jolly_combo_side",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "jolly_swipe_side_sauce",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "jolly_combo_drink",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "Swipe Chicken Nuggets Combo",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "jolly_combo_side",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "jolly_swipe_side_sauce",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "jolly_combo_drink",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "category_name": "SWIPE SALADS & BOWLS",
+          "items": [
+            {
+              "item_name": "Swipe Garden Salad",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "header_text": "SUB SALAD DRESSING",
+                  "required": true,
+                  "selection_mode": "single_radio",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT",
+                  "options": [
+                    {
+                      "label": "Sub Ranch Dressing",
+                      "default": true,
+                      "disabled": false
+                    },
+                    {
+                      "label": "Sub Caesar Dressing",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "Sub Herb Vinaigrette",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "Sub Honey Mustard Dressing",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "Sub Blue Cheese Dressing",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "No dressing",
+                      "default": false,
+                      "disabled": false
+                    }
+                  ]
+                },
+                {
+                  "option_group_ref": "jolly_croutons",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "jolly_combo_drink",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "Swipe Caesar Salad Combo",
+              "available": false,
+              "steps": []
+            }
+          ]
+        },
+        {
+          "category_name": "SWIPE WRAPS",
+          "items": [
+            {
+              "item_name": "Swipe Chicken Caesar Wrap Combo",
+              "available": false,
+              "steps": []
+            },
+            {
+              "item_name": "Swipe Southwest Chicken Wrap Combo",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "jolly_combo_side",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "jolly_combo_drink",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "category_name": "SWIPE MILKSHAKES, SMOOTHIES, & DESSERTS",
+          "items": [
+            {
+              "item_name": "Cotton Candy Shake Combo",
+              "available": false,
+              "steps": []
+            },
+            {
+              "item_name": "Eggnog Shake Combo",
+              "available": false,
+              "steps": []
+            },
+            {
+              "item_name": "Vanilla Milkshake Combo",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "jolly_shake_customize",
+                  "max_select": null,
+                  "unlimited_select": true,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "jolly_combo_side",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "Chocolate Milkshake Combo",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "jolly_combo_side",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "jolly_shake_customize",
+                  "max_select": null,
+                  "unlimited_select": true,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "Strawberry Milkshake Combo",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "jolly_combo_side",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "jolly_shake_customize",
+                  "max_select": null,
+                  "unlimited_select": true,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "Coffee Milkshake Combo",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "jolly_shake_customize",
+                  "max_select": null,
+                  "unlimited_select": true,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "jolly_combo_side",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "Mint Milkshake Combo",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "jolly_shake_customize",
+                  "max_select": null,
+                  "unlimited_select": true,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "jolly_combo_side",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "Cookies & Cream Milkshake Combo",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "jolly_shake_customize",
+                  "max_select": null,
+                  "unlimited_select": true,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "jolly_combo_side",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "location_id": "elephant_step_inn",
+      "display_name": "ELEPHANT STEP INN",
+      "building": "FRIBLEY COMMONS",
+      "address": "2315 Murray Hill Rd",
+      "hours": "Mon–Fri, 7am–8pm and Sat–Sun, 8am–12am",
+      "categories": [
+        {
+          "category_name": "BOARD BAKERY BUNDLE",
+          "items": [
+            {
+              "item_name": "Bakery Coffee Bundle",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "elephant_bakery_choice",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_coffee_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_milk_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_syrup_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "Bakery Tea Bundle",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "elephant_bakery_choice",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_tea_flavors",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_milk_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "category_name": "BOARD BREAKFAST SANDWICH BUNDLE",
+          "items": [
+            {
+              "item_name": "The Cedar with Tea",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "elephant_bread_type",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_egg_option",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_cheese_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_meat_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_tea_flavors",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_milk_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "The Cedar with Coffee",
+              "available": true,
+              "calories": 190,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "elephant_bread_type",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_egg_option",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_cheese_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_meat_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_coffee_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_milk_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_syrup_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "Toasted Bagel with Coffee",
+              "available": true,
+              "calories": 370,
+              "dietary_tags": [
+                "vegetarian"
+              ],
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "elephant_bread_type",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "header_text": "SPREADS",
+                  "required": true,
+                  "selection_mode": "single_radio",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT",
+                  "options": [
+                    {
+                      "label": "Butter",
+                      "calorie_delta": "+180 Cals",
+                      "default": true,
+                      "disabled": false
+                    },
+                    {
+                      "label": "Plain Cream Cheese",
+                      "calorie_delta": "+200 Cals",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "Bacon Ched Scallion Cream Cheese",
+                      "default": false,
+                      "disabled": false
+                    },
+                    {
+                      "label": "Sundried Tomato and Basil",
+                      "default": false,
+                      "disabled": true
+                    }
+                  ]
+                },
+                {
+                  "option_group_ref": "elephant_coffee_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_milk_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_syrup_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "Toasted Bagel with Tea",
+              "available": true,
+              "calories": 190,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "elephant_bread_type",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_cheese_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_tea_flavors",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_milk_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ],
+              "dietary_tags": [
+                "vegetarian"
+              ]
+            },
+            {
+              "item_name": "The Big Southside with Coffee",
+              "available": true,
+              "calories": 190,
+              "dietary_tags": [
+                "vegetarian"
+              ],
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "elephant_bread_type",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_egg_option",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_cheese_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_coffee_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_milk_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_syrup_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "The Big Southside with Tea",
+              "available": true,
+              "calories": 190,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "elephant_bread_type",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_egg_option",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_cheese_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_tea_flavors",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_milk_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ],
+              "dietary_tags": [
+                "vegetarian"
+              ]
+            },
+            {
+              "item_name": "The Murray Hill with Coffee",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "elephant_egg_option",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_bread_type",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_cheese_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_meat_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_coffee_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_milk_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_syrup_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "The Murray Hill with Tea",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "elephant_egg_option",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_bread_type",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_cheese_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_meat_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_tea_flavors",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_milk_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "category_name": "SNACKS AND SANDWICHES BUNDLE",
+          "items": [
+            {
+              "item_name": "Snack or Sandwich Tea Bundle",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "elephant_sandwich_or_snack",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_tea_flavors",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_milk_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            },
+            {
+              "item_name": "Snack or Sandwich Coffee Bundle",
+              "available": true,
+              "flow_mode": "linear_wizard",
+              "steps": [
+                {
+                  "option_group_ref": "elephant_sandwich_or_snack",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_coffee_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_milk_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "NEXT"
+                },
+                {
+                  "option_group_ref": "elephant_syrup_options",
+                  "max_select": 1,
+                  "unlimited_select": false,
+                  "cta": "ADD TO ORDER"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
